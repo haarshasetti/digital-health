@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+
+{% block title %}Doctor Dashboard - MedCare{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+    
+    .profile-card {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+    
+    .profile-img {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background-color: var(--success-color);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+    }
+
+    .stat-cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+    
+    .stat-info h4 { margin: 0; font-size: 1.5rem; }
+    .stat-info p { margin: 0; font-size: 0.9rem; color: var(--text-muted); }
+    
+    .appointment-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .appointment-table th, .appointment-table td {
+        padding: 1rem;
+        text-align: left;
+        border-bottom: 1px solid var(--glass-border);
+    }
+    
+    .appointment-table th {
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        font-size: 0.85rem;
+    }
+    
+    .patient-cell {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+    
+    .patient-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: #e9ecef;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: var(--primary-color);
+    }
+
+    .status-badge {
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: capitalize;
+    }
+    
+    .status-pending { background-color: #ffeeba; color: #856404; }
+    .status-confirmed { background-color: #d4edda; color: #155724; }
+    .status-completed { background-color: #cce5ff; color: #004085; }
+    .status-cancelled { background-color: #f8d7da; color: #721c24; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-header fade-in">
+    <div class="profile-card">
+        <div class="profile-img">
+            {{ user.name[4] if user.name.startswith('Dr. ') else user.name[0] }}
+        </div>
+        <div>
+            <h2>{{ user.name }}</h2>
+            {% if doctor %}
+                <p class="text-muted mb-0">{{ doctor.specialization }} | {{ doctor.qualification }}</p>
+                <small class="text-muted"><i class="fa-solid fa-star text-warning"></i> {{ doctor.experience_years }} Years Experience</small>
+            {% endif %}
+        </div>
+    </div>
+    <div class="actions">
+        <button class="btn btn-outline"><i class="fa-solid fa-clock"></i> Update Availability</button>
+    </div>
+</div>
+
+<div class="stat-cards fade-in" style="animation-delay: 0.1s;">
+    <div class="glass-card stat-card">
+        <div class="stat-icon" style="background: rgba(13, 110, 253, 0.1); color: var(--primary-color);">
+            <i class="fa-solid fa-calendar-day"></i>
+        </div>
+        <div class="stat-info">
+            <h4>{{ appointments|length }}</h4>
+            <p>Today's Patients</p>
+        </div>
+    </div>
+    
+    <div class="glass-card stat-card">
+        <div class="stat-icon" style="background: rgba(25, 135, 84, 0.1); color: var(--success-color);">
+            <i class="fa-solid fa-check-double"></i>
+        </div>
+        <div class="stat-info">
+            <h4>0</h4>
+            <p>Completed</p>
+        </div>
+    </div>
+    
+    <div class="glass-card stat-card">
+        <div class="stat-icon" style="background: rgba(255, 193, 7, 0.1); color: var(--warning-color);">
+            <i class="fa-solid fa-hourglass-half"></i>
+        </div>
+        <div class="stat-info">
+            <h4>{{ appointments|length }}</h4>
+            <p>Pending</p>
+        </div>
+    </div>
+    
+    <div class="glass-card stat-card">
+        <div class="stat-icon" style="background: rgba(108, 117, 125, 0.1); color: var(--secondary-color);">
+            <i class="fa-solid fa-hospital-user"></i>
+        </div>
+        <div class="stat-info">
+            <h4>124</h4>
+            <p>Total Patients</p>
+        </div>
+    </div>
+</div>
+
+<div class="glass-card fade-in" style="animation-delay: 0.2s;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h3 style="margin: 0;"><i class="fa-solid fa-clipboard-list text-primary"></i> Patient Appointments</h3>
+        <div>
+            <input type="date" class="form-control" style="display: inline-block; width: auto; padding: 0.4rem 1rem;">
+        </div>
+    </div>
+    
+    <div style="overflow-x: auto;">
+        <table class="appointment-table">
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Patient Details</th>
+                    <th>Contact</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if appointments %}
+                    {% for appt in appointments %}
+                    <tr>
+                        <td style="font-weight: 500;">{{ appt.appointment_time }}<br><small class="text-muted">{{ appt.appointment_date }}</small></td>
+                        <td>
+                            <div class="patient-cell">
+                                <div class="patient-avatar">{{ appt.patient_name[0] }}</div>
+                                <div>
+                                    <div style="font-weight: 600;">{{ appt.patient_name }}</div>
+                                    <small class="text-muted">{{ appt.age }} yrs • {{ appt.gender }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ appt.phone }}</td>
+                        <td>{{ appt.reason or 'General checkup' }}</td>
+                        <td><span class="status-badge status-{{ appt.status }}">{{ appt.status }}</span></td>
+                        <td>
+                            <button class="btn btn-outline" style="padding: 0.3rem 0.8rem; font-size: 0.85rem;"><i class="fa-solid fa-eye"></i></button>
+                            <button class="btn btn-primary" style="padding: 0.3rem 0.8rem; font-size: 0.85rem;"><i class="fa-solid fa-check"></i></button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center" style="padding: 3rem 0;">
+                            <i class="fa-regular fa-folder-open" style="font-size: 2.5rem; color: #ccc; margin-bottom: 1rem;"></i>
+                            <p class="text-muted">No appointments scheduled for this date.</p>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

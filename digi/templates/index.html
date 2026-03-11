@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}MedCare - Professional Digital Healthcare{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero {
+        text-align: center;
+        padding: 4rem 0;
+        margin-bottom: 2rem;
+    }
+    
+    .hero h1 {
+        font-size: 3.5rem;
+        color: var(--primary-color);
+        margin-bottom: 1.5rem;
+        font-weight: 800;
+        letter-spacing: -1px;
+    }
+    
+    .hero p {
+        font-size: 1.25rem;
+        color: var(--text-muted);
+        max-width: 800px;
+        margin: 0 auto 2.5rem;
+    }
+    
+    .feature-icon {
+        font-size: 3rem;
+        color: var(--primary-color);
+        margin-bottom: 1.5rem;
+        display: inline-block;
+        padding: 1rem;
+        background: rgba(13, 110, 253, 0.1);
+        border-radius: 50%;
+    }
+    
+    .stats-section {
+        background: var(--primary-color);
+        color: white;
+        padding: 4rem 0;
+        margin: 4rem 0 -3rem; /* Negative margin to pull footer up */
+        border-radius: 16px 16px 0 0;
+    }
+    
+    .stat-item h3 {
+        color: white;
+        font-size: 3rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-item p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero fade-in">
+    <h1>Your Health, Our Priority.</h1>
+    <p>Experience world-class healthcare with MedCare. Connect with expert doctors, manage appointments, and access your medical records securely from anywhere.</p>
+    <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
+        {% if not session.get('user_id') %}
+            <a href="{{ url_for('login') }}" class="btn btn-primary" style="padding: 0.8rem 2rem; font-size: 1.1rem;">Get Started</a>
+            <a href="#" class="btn btn-outline" style="padding: 0.8rem 2rem; font-size: 1.1rem;">Find a Doctor</a>
+        {% else %}
+            {% if session.get('role') == 'patient' %}
+                <a href="{{ url_for('patient_dashboard') }}" class="btn btn-primary" style="padding: 0.8rem 2rem; font-size: 1.1rem;">Go to Dashboard</a>
+            {% elif session.get('role') == 'doctor' %}
+                <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-primary" style="padding: 0.8rem 2rem; font-size: 1.1rem;">Go to Dashboard</a>
+            {% else %}
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-primary" style="padding: 0.8rem 2rem; font-size: 1.1rem;">Go to Dashboard</a>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+<div class="grid-3 fade-in" style="margin-bottom: 4rem;">
+    <div class="glass-card text-center" style="animation-delay: 0.1s;">
+        <div class="feature-icon">
+            <i class="fa-solid fa-user-doctor"></i>
+        </div>
+        <h3>Expert Doctors</h3>
+        <p>Consult with our highly qualified and experienced medical professionals across various specialties.</p>
+    </div>
+    
+    <div class="glass-card text-center" style="animation-delay: 0.2s;">
+        <div class="feature-icon">
+            <i class="fa-solid fa-calendar-check"></i>
+        </div>
+        <h3>Easy Appointments</h3>
+        <p>Book, reschedule, or cancel appointments online with just a few clicks. No more waiting in lines.</p>
+    </div>
+    
+    <div class="glass-card text-center" style="animation-delay: 0.3s;">
+        <div class="feature-icon">
+            <i class="fa-solid fa-file-medical"></i>
+        </div>
+        <h3>Digital Records</h3>
+        <p>Access your prescriptions, lab reports, and medical history securely, anytime, anywhere.</p>
+    </div>
+</div>
+
+<div class="stats-section">
+    <div class="container">
+        <div class="grid-3 text-center">
+            <div class="stat-item">
+                <h3>50+</h3>
+                <p>Expert Doctors</p>
+            </div>
+            <div class="stat-item">
+                <h3>10k+</h3>
+                <p>Happy Patients</p>
+            </div>
+            <div class="stat-item">
+                <h3>15+</h3>
+                <p>Specialties</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

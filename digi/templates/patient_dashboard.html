@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+
+{% block title %}Patient Dashboard - MedCare{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+    
+    .profile-card {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+    
+    .profile-img {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background-color: var(--primary-color);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+    }
+    
+    .action-cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .action-card {
+        text-align: center;
+        cursor: pointer;
+        padding: 1.5rem;
+    }
+    
+    .action-card i {
+        font-size: 2rem;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+    }
+    
+    .appointment-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        border-bottom: 1px solid var(--glass-border);
+        transition: background var(--transition-speed);
+    }
+    
+    .appointment-item:last-child {
+        border-bottom: none;
+    }
+    
+    .appointment-item:hover {
+        background: rgba(255, 255, 255, 0.5);
+    }
+    
+    .status-badge {
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: capitalize;
+    }
+    
+    .status-pending { background-color: #ffeeba; color: #856404; }
+    .status-confirmed { background-color: #d4edda; color: #155724; }
+    .status-completed { background-color: #cce5ff; color: #004085; }
+    .status-cancelled { background-color: #f8d7da; color: #721c24; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-header fade-in">
+    <div class="profile-card">
+        <div class="profile-img">
+            {{ user.name[0] }}
+        </div>
+        <div>
+            <h2>Hello, {{ user.name }}</h2>
+            <p class="text-muted mb-0">Patient ID: PAT-{{ user.id | string | pad_left(4) if user.id else '0000' }}</p>
+            {% if patient %}
+                <small class="text-muted"><i class="fa-solid fa-droplet" style="color:red"></i> Blood Group: {{ patient.blood_group }} | {{ patient.gender }}</small>
+            {% endif %}
+        </div>
+    </div>
+    <div class="actions">
+        <button class="btn btn-primary"><i class="fa-solid fa-plus"></i> Book Appointment</button>
+    </div>
+</div>
+
+<div class="action-cards fade-in" style="animation-delay: 0.1s;">
+    <div class="glass-card action-card">
+        <i class="fa-solid fa-calendar-plus"></i>
+        h4>Book Consultation</h4>
+        <p class="text-muted mb-0" style="font-size: 0.9rem;">Schedule a new visit</p>
+    </div>
+    <div class="glass-card action-card">
+        <i class="fa-solid fa-video"></i>
+        <h4>Video Consult</h4>
+        <p class="text-muted mb-0" style="font-size: 0.9rem;">Connect online instantly</p>
+    </div>
+    <div class="glass-card action-card">
+        <i class="fa-solid fa-file-medical"></i>
+        <h4>Medical Records</h4>
+        <p class="text-muted mb-0" style="font-size: 0.9rem;">View reports & prescriptions</p>
+    </div>
+</div>
+
+<div class="grid-2 fade-in" style="animation-delay: 0.2s;">
+    <div class="glass-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h3 style="margin: 0;"><i class="fa-regular fa-calendar-days text-primary"></i> Upcoming Appointments</h3>
+            <a href="#" style="font-size: 0.9rem;">View All</a>
+        </div>
+        
+        {% if appointments %}
+            <div class="appointment-list">
+                {% for appt in appointments %}
+                <div class="appointment-item">
+                    <div>
+                        <h4 style="margin-bottom: 0.2rem;">{{ appt.doctor_name }}</h4>
+                        <p class="text-muted mb-0" style="font-size: 0.9rem;">{{ appt.specialization }} &bull; {{ appt.hospital_name }}</p>
+                        <small class="text-muted"><i class="fa-regular fa-clock"></i> {{ appt.appointment_date }} at {{ appt.appointment_time }}</small>
+                    </div>
+                    <div>
+                        <span class="status-badge status-{{ appt.status }}">{{ appt.status }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center" style="padding: 2rem 0; color: var(--text-muted);">
+                <i class="fa-regular fa-calendar-xmark" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                <p>No upcoming appointments found.</p>
+                <button class="btn btn-outline mt-2">Book Your First Visit</button>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="glass-card">
+        <h3 style="margin-bottom: 1.5rem;"><i class="fa-solid fa-bell text-warning"></i> Health Reminders</h3>
+        
+        <div class="appointment-list">
+            <!-- Mock reminders logic -->
+            <div class="appointment-item" style="border-left: 4px solid var(--info-color);">
+                <div>
+                    <h4 style="margin-bottom: 0.2rem;">Yearly Checkup</h4>
+                    <p class="text-muted mb-0" style="font-size: 0.9rem;">General Physician</p>
+                </div>
+                <div>
+                    <span class="status-badge status-pending">Due in 5 days</span>
+                </div>
+            </div>
+            
+            <div class="appointment-item" style="border-left: 4px solid var(--warning-color);">
+                <div>
+                    <h4 style="margin-bottom: 0.2rem;">Medication Refill</h4>
+                    <p class="text-muted mb-0" style="font-size: 0.9rem;">Vitamin D3</p>
+                </div>
+                <div>
+                    <span class="status-badge status-pending">Tomorrow</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

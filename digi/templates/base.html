@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Digital Health Platform{% endblock %}</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="{{ url_for('index') }}" class="navbar-brand">
+                <i class="fa-solid fa-heart-pulse"></i> MedCare
+            </a>
+            
+            <ul class="navbar-nav">
+                <li><a href="{{ url_for('index') }}" class="nav-link">Home</a></li>
+                <li><a href="#" class="nav-link">Doctors</a></li>
+                <li><a href="#" class="nav-link">Services</a></li>
+                
+                {% if session.get('user_id') %}
+                    {% if session.get('role') == 'patient' %}
+                        <li><a href="{{ url_for('patient_dashboard') }}" class="nav-link">Dashboard</a></li>
+                    {% elif session.get('role') == 'doctor' %}
+                        <li><a href="{{ url_for('doctor_dashboard') }}" class="nav-link">Dashboard</a></li>
+                    {% elif session.get('role') == 'admin' %}
+                        <li><a href="{{ url_for('admin_dashboard') }}" class="nav-link">Dashboard</a></li>
+                    {% endif %}
+                    <li><a href="{{ url_for('logout') }}" class="btn btn-outline">Logout</a></li>
+                {% else %}
+                    <li><a href="{{ url_for('login') }}" class="btn btn-primary">Sign In</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <div class="container fade-in">
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for message in messages %}
+                            <div class="alert alert-info">
+                                {{ message }}
+                                <i class="fa-solid fa-circle-info"></i>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <h3 style="color: white; display:flex; align-items:center; gap:10px;"><i class="fa-solid fa-heart-pulse" style="color: var(--success-color);"></i> MedCare</h3>
+                    <p>Providing world-class healthcare services through innovative digital platforms. Your health is our priority.</p>
+                </div>
+                <div class="footer-links">
+                    <h4 style="color: white;">Quick Links</h4>
+                    <p><a href="#" style="color: var(--light-color);">Book Appointment</a></p>
+                    <p><a href="#" style="color: var(--light-color);">Find a Doctor</a></p>
+                    <p><a href="#" style="color: var(--light-color);">Video Consultation</a></p>
+                </div>
+                <div class="footer-contact">
+                    <h4 style="color: white;">Contact Us</h4>
+                    <p><i class="fa-solid fa-phone"></i> +91 1800-123-4567</p>
+                    <p><i class="fa-solid fa-envelope"></i> info@medcare.com</p>
+                    <p><i class="fa-solid fa-location-dot"></i> 123 Healthcare Ave, Metro City</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                &copy; 2026 MedCare Digital Health Platform. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

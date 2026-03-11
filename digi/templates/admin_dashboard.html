@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - MedCare{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+    
+    .profile-card {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+    
+    .profile-img {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background-color: var(--dark-color);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+    }
+
+    .stat-cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+    
+    .stat-info h4 { margin: 0; font-size: 1.5rem; }
+    .stat-info p { margin: 0; font-size: 0.9rem; color: var(--text-muted); }
+
+    .role-badge {
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: capitalize;
+    }
+    
+    .role-admin { background-color: #212529; color: white; }
+    .role-doctor { background-color: rgba(25, 135, 84, 0.2); color: var(--success-color); }
+    .role-patient { background-color: rgba(13, 110, 253, 0.2); color: var(--primary-color); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-header fade-in">
+    <div class="profile-card">
+        <div class="profile-img">
+            <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <div>
+            <h2>Admin Portal</h2>
+            <p class="text-muted mb-0">System Overview & Management</p>
+        </div>
+    </div>
+    <div class="actions">
+        <button class="btn btn-primary"><i class="fa-solid fa-user-plus"></i> Add User</button>
+        <button class="btn btn-outline"><i class="fa-solid fa-hospital"></i> Add Hospital</button>
+    </div>
+</div>
+
+<div class="stat-cards fade-in" style="animation-delay: 0.1s;">
+    <div class="glass-card stat-card">
+        <div class="stat-icon" style="background: rgba(13, 110, 253, 0.1); color: var(--primary-color);">
+            <i class="fa-solid fa-users"></i>
+        </div>
+        <div class="stat-info">
+            <h4>{{ stats.users }}</h4>
+            <p>Total Users</p>
+        </div>
+    </div>
+    
+    <div class="glass-card stat-card">
+        <div class="stat-icon" style="background: rgba(25, 135, 84, 0.1); color: var(--success-color);">
+            <i class="fa-solid fa-user-doctor"></i>
+        </div>
+        <div class="stat-info">
+            <h4>{{ stats.doctors }}</h4>
+            <p>Doctors</p>
+        </div>
+    </div>
+    
+    <div class="glass-card stat-card">
+        <div class="stat-icon" style="background: rgba(255, 193, 7, 0.1); color: var(--warning-color);">
+            <i class="fa-solid fa-bed-pulse"></i>
+        </div>
+        <div class="stat-info">
+            <h4>{{ stats.patients }}</h4>
+            <p>Patients</p>
+        </div>
+    </div>
+    
+    <div class="glass-card stat-card">
+        <div class="stat-icon" style="background: rgba(220, 53, 69, 0.1); color: var(--danger-color);">
+            <i class="fa-solid fa-hospital"></i>
+        </div>
+        <div class="stat-info">
+            <h4>{{ stats.hospitals }}</h4>
+            <p>Clinics & Hospitals</p>
+        </div>
+    </div>
+</div>
+
+<div class="grid-2 fade-in" style="animation-delay: 0.2s;">
+    <div class="glass-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h3 style="margin: 0;"><i class="fa-solid fa-users-gear text-primary"></i> Recent Registrations</h3>
+            <a href="#" style="font-size: 0.9rem;">View All Users</a>
+        </div>
+        
+        <div style="overflow-x: auto;">
+            <table class="appointment-table" style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr>
+                        <th style="padding: 1rem; border-bottom: 1px solid var(--glass-border); text-align: left; color: var(--text-muted);">Name</th>
+                        <th style="padding: 1rem; border-bottom: 1px solid var(--glass-border); text-align: left; color: var(--text-muted);">Role</th>
+                        <th style="padding: 1rem; border-bottom: 1px solid var(--glass-border); text-align: left; color: var(--text-muted);">Joined</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in recent_users %}
+                    <tr>
+                        <td style="padding: 1rem; border-bottom: 1px solid var(--glass-border);">
+                            <div style="font-weight: 500;">{{ u.name }}</div>
+                            <small class="text-muted">{{ u.email }}</small>
+                        </td>
+                        <td style="padding: 1rem; border-bottom: 1px solid var(--glass-border);">
+                            <span class="role-badge role-{{ u.role }}">{{ u.role }}</span>
+                        </td>
+                        <td style="padding: 1rem; border-bottom: 1px solid var(--glass-border);">
+                            {{ u.created_at[:10] }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div class="glass-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h3 style="margin: 0;"><i class="fa-solid fa-chart-line text-success"></i> System Activity</h3>
+        </div>
+        
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem; background: rgba(255,255,255,0.5); border-radius: 8px;">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; background: #e9ecef; display: flex; align-items: center; justify-content: center; color: var(--primary-color);">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: 600;">Total Appointments</div>
+                        <small class="text-muted">Since system inception</small>
+                    </div>
+                </div>
+                <div style="font-size: 1.5rem; font-weight: 700;">{{ stats.appointments }}</div>
+            </div>
+            
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem; background: rgba(255,255,255,0.5); border-radius: 8px;">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; background: #e9ecef; display: flex; align-items: center; justify-content: center; color: var(--warning-color);">
+                        <i class="fa-solid fa-server"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: 600;">System Status</div>
+                        <small class="text-muted">Last checked: Just now</small>
+                    </div>
+                </div>
+                <div>
+                    <span style="color: var(--success-color); font-weight: 600;"><i class="fa-solid fa-circle-check"></i> Online</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
